@@ -78,7 +78,7 @@ of a lowest-weight vector is in `TauCeti/Algebra/Lie/Sl2/LowestWeightString.lean
 * `IsSl2Triple.HasPrimitiveVectorWith.exists_nat_of_pow_toEnd_f_eq_zero`: a primitive vector
   annihilated by some power of `f` has a natural weight, with no Noetherian hypothesis.
 * `TauCeti.linearIndependent_pow_toEnd_f`: the `n + 1` vectors of the string are linearly
-  independent, being eigenvectors of `h` for the distinct eigenvalues `n, n - 2, …, -n`.
+  independent.
 * `TauCeti.linearIndependent_sigma_pow_toEnd_f`: over a commutative ring without additive torsion,
   the strings of linearly independent primitive vectors of natural weights are jointly linearly
   independent.
@@ -398,18 +398,11 @@ theorem pow_toEnd_f_eq_zero_of_lt [IsNoetherian K M] (P : t.HasPrimitiveVectorWi
 /-! ### Linear independence of the string -/
 
 /-- The `n + 1` vectors of the weight string of a primitive vector of weight `n` are linearly
-independent: `fⁱ • m` is a nonzero eigenvector of `h` for the eigenvalue `n - 2i`, and these
-eigenvalues are distinct. -/
+independent. This is the case of one string of `TauCeti.linearIndependent_sigma_pow_toEnd_f`. -/
 theorem linearIndependent_pow_toEnd_f (P : t.HasPrimitiveVectorWith m (n : K)) :
-    LinearIndependent K fun i : Fin (n + 1) ↦ (toEnd K L M f ^ (i : ℕ)) m := by
-  refine (toEnd K L M h).eigenvectors_linearIndependent'
-    (fun i : Fin (n + 1) ↦ (n : K) - 2 * (i : ℕ)) (fun i j hij ↦ ?_) _ (fun i ↦ ⟨?_, ?_⟩)
-  · have hcast : ((i : ℕ) : K) = ((j : ℕ) : K) :=
-      mul_left_cancel₀ (two_ne_zero (α := K)) (by linear_combination -hij)
-    exact Fin.ext (Nat.cast_injective hcast)
-  · rw [Module.End.mem_eigenspace_iff, toEnd_apply_apply]
-    exact P.lie_h_pow_toEnd_f i
-  · exact P.pow_toEnd_f_ne_zero_of_eq_nat rfl (Nat.lt_succ_iff.1 i.isLt)
+    LinearIndependent K fun i : Fin (n + 1) ↦ (toEnd K L M f ^ (i : ℕ)) m :=
+  (linearIndependent_sigma_pow_toEnd_f (ι := Unit) (fun _ ↦ P)
+    (linearIndependent_unique_iff.mpr P.ne_zero)).comp (Sigma.mk ()) sigma_mk_injective
 
 /-- A primitive vector annihilated by a power of the lowering operator has a natural-number
 weight, without a Noetherian hypothesis on the ambient module. This is the finite-string

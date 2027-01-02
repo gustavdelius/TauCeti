@@ -35,7 +35,7 @@ linear form `ℓ_v = ∑ i, v i • X i`,
 `⟨ℓ_v ^ d, q⟩_d = q (conj v)`
 
 for every form `q` of degree `d`. Since these powers span the forms of degree `d`
-(`TauCeti.MvPolynomial.span_sum_smul_X_pow_eq_homogeneousSubmodule`), and the substitution of
+(`TauCeti.MvPolynomial.span_range_sum_smul_X_pow_eq_homogeneousSubmodule`), and the substitution of
 standard vectors `TauCeti.polynomialAction g` sends `ℓ_v` to `ℓ_{g v}`, the form is
 **contravariant**: the adjoint of the substitution by any matrix `g` is the substitution by its
 conjugate transpose. In particular the form is invariant under the unitary group `U(σ)`, so for

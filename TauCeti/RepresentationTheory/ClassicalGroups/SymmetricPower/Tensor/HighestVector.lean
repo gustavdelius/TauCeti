@@ -6,7 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.MvPolynomial.Bihomogeneous
-public import TauCeti.RingTheory.MvPolynomial.BinaryMonomial
+public import TauCeti.RingTheory.MvPolynomial.PolynomialOperator
+import TauCeti.RingTheory.Derivation.Leibniz
 
 /-!
 # Highest weight vectors in tensor products of binary forms
@@ -57,6 +58,9 @@ live on the polynomial model, on which the group acts by substitution.
   unipotent subgroup), `TauCeti.map_polynomialAction_diagonal_polynomialTensorHighest` (weight
   `(m + n - r, r)`) and `TauCeti.map_polynomialAction_diagonal_inv_polynomialTensorHighest`
   (weight `m + n - 2 r` for `SL₂`).
+* `TauCeti.hasPrimitiveVectorWith_polynomialTensorHighest`: for `r ≤ min m n`, over a nontrivial
+  ring, `v_r` is a primitive vector of weight `m + n - 2 r` for the `sl₂`-triple of the operators
+  `x ∂_x - y ∂_y`, `x ∂_y`, `y ∂_x`.
 
 ## References
 
@@ -226,5 +230,46 @@ theorem map_polynomialAction_diagonal_inv_polynomialTensorHighest (t : Rˣ) :
     rw [show m + n - r = m + n - 2 * r + r by omega, pow_add, mul_assoc, ← mul_pow, Units.mul_inv,
       one_pow, mul_one]
   · simp [polynomialTensorHighest_of_not_le h]
+
+/-! ### The action of the `sl₂`-triple -/
+
+/-- The raising operator kills `v_r`. -/
+@[simp]
+theorem tensorPolynomialOperator_zero_one_polynomialTensorHighest :
+    tensorPolynomialOperator R 0 1 (polynomialTensorHighest R m n r) = 0 := by
+  by_cases h : r ≤ m ∧ r ≤ n
+  · rw [polynomialTensorHighest_of_le h.1 h.2,
+      ← pow_one (tensorPolynomialOperator R 0 1),
+      Module.End.pow_apply_pow_mul_of_leibniz (tensorPolynomialOperator_mul R 0 1) (by simp)]
+    simp [← polynomialMonomial_zero_right]
+  · rw [polynomialTensorHighest_of_not_le h, map_zero]
+
+/-- The diagonal operator `x ∂_x - y ∂_y` multiplies `v_r` by its weight `m + n - 2 r`. -/
+theorem tensorPolynomialOperator_sub_polynomialTensorHighest :
+    tensorPolynomialOperator R 0 0 (polynomialTensorHighest R m n r) -
+        tensorPolynomialOperator R 1 1 (polynomialTensorHighest R m n r) =
+      ((m + n - 2 * r : ℕ) : R) • polynomialTensorHighest R m n r := by
+  by_cases h : r ≤ m ∧ r ≤ n
+  · rw [← LinearMap.sub_apply, polynomialTensorHighest_of_le h.1 h.2,
+      ← pow_one (tensorPolynomialOperator R 0 0 - tensorPolynomialOperator R 1 1),
+      Module.End.pow_apply_pow_mul_of_leibniz
+        (fun x y ↦ by simp only [LinearMap.sub_apply, tensorPolynomialOperator_mul]; ring)
+        (by simp [LinearMap.sub_apply]),
+      show m + n - 2 * r = (m - r) + (n - r) by omega, ← mul_smul_comm]
+    simp [LinearMap.sub_apply, ← polynomialMonomial_zero_right, add_smul, TensorProduct.smul_tmul']
+  · simp [polynomialTensorHighest_of_not_le h]
+
+/-- **`v_r` is a primitive vector** of weight `m + n - 2 r`, for `r ≤ min m n` and over a nontrivial
+ring, for the `sl₂`-triple `x ∂_x - y ∂_y`, `x ∂_y`, `y ∂_x` acting on the tensor product. -/
+theorem hasPrimitiveVectorWith_polynomialTensorHighest [Nontrivial R] (hm : r ≤ m) (hn : r ≤ n) :
+    (isSl2Triple_polynomialOperator R (show (0 : Fin 2) ≠ 1 by decide)).HasPrimitiveVectorWith
+      (polynomialTensorHighest R m n r) ((m + n - 2 * r : ℕ) : R) where
+  ne_zero := polynomialTensorHighest_ne_zero hm hn
+  lie_h := by
+    rw [← tensorPolynomialOperator_sub_polynomialTensorHighest, sub_lie]
+    simp only [tensorPolynomialOperator_eq_toEnd, LieModule.toEnd_apply_apply]
+  lie_e := by
+    rw [← tensorPolynomialOperator_zero_one_polynomialTensorHighest (m := m) (n := n) (r := r),
+      tensorPolynomialOperator_eq_toEnd, LieModule.toEnd_apply_apply]
 
 end TauCeti

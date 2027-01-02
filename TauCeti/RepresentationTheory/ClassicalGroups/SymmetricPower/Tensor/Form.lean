@@ -14,21 +14,22 @@ import TauCeti.Data.Nat.Choose.Sum
 import TauCeti.LinearAlgebra.SesquilinearForm.AdjointPair
 
 /-!
-# Orthogonality of the strings in tensor products of binary forms
+# The invariant form on tensor products of forms, and orthogonality of the strings
 
-Over `𝕜 = ℝ` or `ℂ`, the forms of degree `d` carry the invariant Hermitian form
-`TauCeti.polynomialForm d`. The tensor product of the forms of degree `m` with those of degree `n`
-carries the tensor product `(polynomialForm m).sesqTmul (polynomialForm n)` of the two Hermitian
-forms. In two variables, with `e_i^d = x ^ (d - i) * y ^ i`, the tensors `e_i^m ⊗ e_j^n` are
-orthogonal for it, with squared norms `1 / (choose m i * choose n j)`.
+Over `𝕜 = ℝ` or `ℂ`, the forms of degree `d` in finitely many variables carry the invariant
+Hermitian form `TauCeti.polynomialForm d`. The tensor product of the forms of degree `m` with those
+of degree `n` carries the tensor product `(polynomialForm m).sesqTmul (polynomialForm n)` of the two
+Hermitian forms. In two variables, with `e_i^d = x ^ (d - i) * y ^ i`, the tensors `e_i^m ⊗ e_j^n`
+are orthogonal for it, with squared norms `1 / (choose m i * choose n j)`.
 
 The adjoint of the substitution by a matrix `g` in both factors is the substitution by `gᴴ`, so the
-form is invariant under unitary matrices, and the adjoint of the lowering operator `y ∂_x` is the
-raising operator `x ∂_y`. Hence two lowered highest weight vectors `(y ∂_x)ᵏ v_r` and
-`(y ∂_x)ˡ v_s` are orthogonal unless `k = l` and `r = s`: moving the operators across the form
-raises one of the vectors past the top of its string, or leaves a multiple of `⟨v_r, v_s⟩`, which
-is zero for `r ≠ s`. So the strings `TauCeti.polynomialTensorString` are an orthogonal basis of
-the tensor product, and their Gram matrix is explicit: for `r ≤ min m n` and `k ≤ N = m + n - 2 r`,
+form is invariant under unitary matrices, and the adjoint of `X a ∂_b` is `X b ∂_a`. In two
+variables, the adjoint of the lowering operator `y ∂_x` is thus the raising operator `x ∂_y`. Hence
+two lowered highest weight vectors `(y ∂_x)ᵏ v_r` and `(y ∂_x)ˡ v_s` are orthogonal unless `k = l`
+and `r = s`: moving the operators across the form raises one of the vectors past the top of its
+string, or leaves a multiple of `⟨v_r, v_s⟩`, which is zero for `r ≠ s`. So the strings
+`TauCeti.polynomialTensorString` are an orthogonal basis of the tensor product, and their Gram
+matrix is explicit: for `r ≤ min m n` and `k ≤ N = m + n - 2 r`,
 the `k`-th vector of the string of `v_r` has squared norm
 
 `r! (m - r)! (n - r)! (m + n - r + 1)! / (m! n! (N + 1)! choose N k)`.

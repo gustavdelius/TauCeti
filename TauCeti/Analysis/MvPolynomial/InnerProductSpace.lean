@@ -22,7 +22,7 @@ In the coordinates of an orthonormal basis it is the space `TauCeti.polynomialsD
 functions given by multivariate polynomials of total degree at most `t`
 (`OrthonormalBasis.polynomialsOfDegreeLE_eq_map`): a power of a linear form expands into monomials
 of the same degree, and conversely, by polarization
-(`TauCeti.MvPolynomial.span_sum_smul_X_pow_eq_homogeneousSubmodule`), the powers of linear
+(`TauCeti.MvPolynomial.span_range_sum_smul_X_pow_eq_homogeneousSubmodule`), the powers of linear
 forms span all homogeneous polynomials of their degree. The same duality decides which single
 power `⟪c, ·⟫ ^ m` is a combination of the powers `⟪a, ·⟫ ^ m` with `a` in a prescribed set `Ω`
 of directions (`OrthonormalBasis.pow_inner_mem_span_pow_inner_iff`): it is exactly when every

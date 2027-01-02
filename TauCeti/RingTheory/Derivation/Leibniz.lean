@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Module.LinearMap.End
 public import Mathlib.Algebra.Module.Submodule.Basic
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Algebra.Algebra.Bilinear
 import TauCeti.Data.Nat.Choose.Dvd
 
 /-!
@@ -102,10 +101,10 @@ theorem pow_apply_mul_of_leibniz {f : Module.End R A}
 /-- The powers of an endomorphism `f` satisfying the Leibniz rule commute with left multiplication
 by the powers of an element that `f` kills. -/
 theorem pow_apply_pow_mul_of_leibniz {R A : Type*} [Semiring R] [Semiring A] [Module R A]
-    [SMulCommClass R A A] {f : Module.End R A} (hf : ∀ x y : A, f (x * y) = f x * y + x * f y)
+    {f : Module.End R A} (hf : ∀ x y : A, f (x * y) = f x * y + x * f y)
     {c : A} (hc : f c = 0) (n r : ℕ) (x : A) : (f ^ n) (c ^ r * x) = c ^ r * (f ^ n) x := by
-  have h : Commute f (LinearMap.mulLeft R c) := LinearMap.ext fun x ↦ by simp [hf, hc]
-  simpa [LinearMap.pow_mulLeft] using congr($(h.pow_pow n r) x)
+  have h : Function.Commute f (c * ·) := fun x ↦ by simp [hf, hc]
+  simpa [pow_apply_eq_iterate, mul_left_iterate] using h.iterate_iterate n r x
 
 /-- For an endomorphism `f` satisfying the Leibniz rule and a left ideal `I`, the elements `y` with
 `fⁿ y ∈ I` for all `n` are closed under left multiplication by arbitrary elements. -/

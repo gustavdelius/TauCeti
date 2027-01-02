@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Order.Antidiag.Prod
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.RingTheory.Derivation.Lie
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+import TauCeti.RingTheory.Derivation.BaseChange
 import TauCeti.RingTheory.Derivation.Leibniz
 
 /-!
@@ -170,16 +171,14 @@ derivation. -/
 theorem tensorPolynomialOperator_mul (a b : σ) (x y : MvPolynomial σ R ⊗[R] MvPolynomial σ R) :
     tensorPolynomialOperator R a b (x * y) =
       tensorPolynomialOperator R a b x * y + x * tensorPolynomialOperator R a b y := by
-  induction x with
-  | add x x' hx hx' => rw [add_mul, map_add, hx, hx', map_add, add_mul, add_mul]; abel
-  | tmul p q =>
-    induction y with
-    | add y y' hy hy' => rw [mul_add, map_add, hy, hy', map_add, mul_add, mul_add]; abel
-    | tmul p' q' =>
-      simp only [Algebra.TensorProduct.tmul_mul_tmul, tensorPolynomialOperator_tmul,
-        Derivation.leibniz, smul_eq_mul, add_tmul, tmul_add, add_mul, mul_add, mul_comm p',
-        mul_comm q']
-      abel
+  have h (z) : tensorPolynomialOperator R a b z =
+      ((polynomialOperator R a b).rTensor (S := R) (MvPolynomial σ R) +
+        ((polynomialOperator R a b).baseChange (MvPolynomial σ R)).restrictScalars R) z := by
+    induction z with
+    | add z w hz hw => rw [map_add, map_add, hz, hw]
+    | tmul p q => simp
+  rw [h, h, h, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+  ring
 
 /-- **The iterated Leibniz rule on pure tensors**: the `k`-th power of the action of `X_a ∂_b`
 sends `p ⊗ q` to `∑_{i + j = k} (k choose i) (X_a ∂_b)ⁱ p ⊗ (X_a ∂_b)ʲ q`. -/

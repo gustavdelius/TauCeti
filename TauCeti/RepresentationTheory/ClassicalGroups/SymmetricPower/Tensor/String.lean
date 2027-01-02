@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.Algebra.Lie.Sl2.BinaryForm
 public import TauCeti.RepresentationTheory.ClassicalGroups.SymmetricPower.Tensor.HighestVector
 import TauCeti.Algebra.BigOperators.Finset.Range
 import TauCeti.Algebra.Lie.Sl2.WeightString
@@ -51,8 +50,6 @@ Hermitian form over `ℝ` or `ℂ` the basis is orthogonal, see
 
 ## Main results
 
-* `TauCeti.hasPrimitiveVectorWith_polynomialTensorHighest`: `v_r` is a primitive vector of weight
-  `m + n - 2 r` for the `sl₂`-triple of the operators `x ∂_x - y ∂_y`, `x ∂_y`, `y ∂_x`.
 * `TauCeti.pow_tensorPolynomialOperator_polynomialTensorHighest`: the lowerings `F ^ k v_r` in
   binary monomials, over every commutative ring.
 * `TauCeti.tensorPolynomialOperator_one_zero_polynomialTensorString`,
@@ -63,8 +60,8 @@ Hermitian form over `ℝ` or `ℂ` the basis is orthogonal, see
   `TauCeti.map_polynomialAction_polynomialTensorString`: the action of matrices on the strings.
 * `TauCeti.linearIndependent_polynomialTensorString`: the strings are linearly independent.
 * `TauCeti.injOn_polynomialTensorStringMap` and `TauCeti.polynomialTensorStringMap_mem_range`: the
-  string map is injective on the forms of degree `N`, with values in the tensor product of the forms
-  of degrees `m` and `n`.
+  string map is injective on the forms of degree `N` for `r ≤ min m n`, and its values lie in the
+  tensor product of the forms of degrees `m` and `n`.
 
 ## References
 
@@ -82,45 +79,6 @@ namespace TauCeti
 section Ladder
 
 variable {R : Type*} [CommRing R] {m n r : ℕ}
-
-/-- The raising operator kills `v_r`. -/
-@[simp]
-theorem tensorPolynomialOperator_zero_one_polynomialTensorHighest :
-    tensorPolynomialOperator R 0 1 (polynomialTensorHighest R m n r) = 0 := by
-  by_cases h : r ≤ m ∧ r ≤ n
-  · rw [polynomialTensorHighest_of_le h.1 h.2,
-      ← pow_one (tensorPolynomialOperator R 0 1),
-      Module.End.pow_apply_pow_mul_of_leibniz (tensorPolynomialOperator_mul R 0 1) (by simp)]
-    simp [← polynomialMonomial_zero_right]
-  · rw [polynomialTensorHighest_of_not_le h, map_zero]
-
-/-- The diagonal operator `x ∂_x - y ∂_y` multiplies `v_r` by its weight `m + n - 2 r`. -/
-theorem tensorPolynomialOperator_sub_polynomialTensorHighest :
-    tensorPolynomialOperator R 0 0 (polynomialTensorHighest R m n r) -
-        tensorPolynomialOperator R 1 1 (polynomialTensorHighest R m n r) =
-      ((m + n - 2 * r : ℕ) : R) • polynomialTensorHighest R m n r := by
-  by_cases h : r ≤ m ∧ r ≤ n
-  · rw [← LinearMap.sub_apply, polynomialTensorHighest_of_le h.1 h.2,
-      ← pow_one (tensorPolynomialOperator R 0 0 - tensorPolynomialOperator R 1 1),
-      Module.End.pow_apply_pow_mul_of_leibniz
-        (fun x y ↦ by simp only [LinearMap.sub_apply, tensorPolynomialOperator_mul]; ring)
-        (by simp [LinearMap.sub_apply]),
-      show m + n - 2 * r = (m - r) + (n - r) by omega, ← mul_smul_comm]
-    simp [LinearMap.sub_apply, ← polynomialMonomial_zero_right, add_smul, TensorProduct.smul_tmul']
-  · simp [polynomialTensorHighest_of_not_le h]
-
-/-- **`v_r` is a primitive vector** of weight `m + n - 2 r`, for `r ≤ min m n`, for the
-`sl₂`-triple `x ∂_x - y ∂_y`, `x ∂_y`, `y ∂_x` acting on the tensor product. -/
-theorem hasPrimitiveVectorWith_polynomialTensorHighest [Nontrivial R] (hm : r ≤ m) (hn : r ≤ n) :
-    (isSl2Triple_polynomialOperator R (show (0 : Fin 2) ≠ 1 by decide)).HasPrimitiveVectorWith
-      (polynomialTensorHighest R m n r) ((m + n - 2 * r : ℕ) : R) where
-  ne_zero := polynomialTensorHighest_ne_zero hm hn
-  lie_h := by
-    rw [← tensorPolynomialOperator_sub_polynomialTensorHighest, sub_lie]
-    simp only [tensorPolynomialOperator_eq_toEnd, LieModule.toEnd_apply_apply]
-  lie_e := by
-    rw [← tensorPolynomialOperator_zero_one_polynomialTensorHighest (m := m) (n := n) (r := r),
-      tensorPolynomialOperator_eq_toEnd, LieModule.toEnd_apply_apply]
 
 /-- The lowerings of `v_r`: `(y ∂_x)ᵏ v_r` is `k!` times
 `(x ⊗ y - y ⊗ x) ^ r * ∑_{i + j = k} (m - r choose i) (n - r choose j) e_i^(m-r) ⊗ e_j^(n-r)`. -/
@@ -358,7 +316,7 @@ theorem tensorPolynomialOperator_zero_one_polynomialTensorString (hk : k ≤ m +
   push_cast
   field_simp
 
-/-! ### Equivariance -/
+/-! ### Powers of linear forms -/
 
 /-- **The string map on powers of linear forms**: for `r ≤ min m n`, the `N`-th power of
 `ℓ = u x + v y`, where `N = m + n - 2 r`, goes to
@@ -375,6 +333,16 @@ theorem polynomialTensorStringMap_smul_X_add_smul_X_pow (hm : r ≤ m) (hn : r �
     Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))).ne'
   rw [map_smul, polynomialTensorStringMap_polynomialMonomial, polynomialTensorString_eq_sum hm hn,
     smul_smul, mul_right_comm, mul_inv_cancel₀ hk, one_mul, mul_smul_comm]
+
+/-- The last vector of the string of `v_r`, for `r ≤ min m n`, is
+`(x ⊗ y - y ⊗ x) ^ r * (y ^ (m - r) ⊗ y ^ (n - r))`. -/
+theorem polynomialTensorString_last (hm : r ≤ m) (hn : r ≤ n) :
+    polynomialTensorString K m n r (m + n - 2 * r) =
+      (X 0 ⊗ₜ X 1 - X 1 ⊗ₜ X 0) ^ r * (X 1 ^ (m - r)) ⊗ₜ (X 1 ^ (n - r)) := by
+  rw [← polynomialTensorStringMap_polynomialMonomial, polynomialMonomial_self]
+  simpa using polynomialTensorStringMap_smul_X_add_smul_X_pow (K := K) hm hn 0 1
+
+/-! ### Equivariance -/
 
 /-- **Equivariance of the string map**: the substitution of standard vectors by `g` in both
 factors of the tensor product corresponds to `det g ^ r` times the substitution by `g` in the
