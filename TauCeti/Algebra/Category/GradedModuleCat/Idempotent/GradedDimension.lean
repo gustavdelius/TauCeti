@@ -8,7 +8,6 @@ module
 public import TauCeti.Algebra.Category.GradedModuleCat.Abelian
 public import TauCeti.Algebra.Homology.EulerCharacteristic.GradedDimension
 public import TauCeti.Algebra.Module.GradedModule.Basis
-public import TauCeti.Algebra.Module.GradedModule.Quotient
 
 /-!
 # Idempotent graded dimensions of graded modules

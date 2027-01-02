@@ -33,7 +33,7 @@ through `ψ_u` to `e(q ∘ u)`, so `e(q)(M ∘ N)` is the sum over `u` of the sp
 
 ## Main results
 
-* `TauCeti.KLR.QuiverHeckeAlgebra.smulGradedDimension_gradedInductionObj`: the graded
+* `TauCeti.KLR.QuiverHeckeAlgebra.smulGradedDimension_gradedInductionFunctor_obj`: the graded
   dimension of `e(q) Ind_{β,ν} N`, for a finite-dimensional graded `R(β) ⊗ R(ν)`-module `N`.
 * `TauCeti.KLR.QuiverHeckeAlgebra.contentCharacter_inductionProductBaseFinite`: the character of
   an induction product is the quantum shuffle product of the characters.
@@ -73,7 +73,6 @@ abbrev inductionProductBaseFinite
   ⟨inductionProduct M.obj N.obj, gradedBaseFiniteModules_iff.2 inferInstance⟩
 
 /-- The graded module underlying `inductionProductBaseFinite M N` is the induction product. -/
-@[simp]
 theorem inductionProductBaseFinite_obj
     (M : (gradedBaseFiniteModules (contentGradedPiece P (n := n) β)).FullSubcategory)
     (N : (gradedBaseFiniteModules (contentGradedPiece P (n := m) ν)).FullSubcategory) :
@@ -88,10 +87,10 @@ open scoped Classical in
 `R(β) ⊗ R(ν)`-module `N` and a sequence `q` of length `n + m`: it is the sum over the
 `(n, m)`-shuffles `u` of `q^(deg(u, q ∘ u))` times the graded dimension of `(e(i) ⊗ e(j)) N`, where
 `ij = q ∘ u`. -/
-theorem smulGradedDimension_gradedInductionObj
+theorem smulGradedDimension_gradedInductionFunctor_obj
     (N : GradedModuleCat.{v} (contentTensorGrading P n m β ν))
     [Module.Finite k N] (q : Fin (n + m) → I) :
-    (gradedInductionObj N).smulGradedDimension
+    ((gradedInductionFunctor P n m β ν).obj N).smulGradedDimension
         ((isIdempotentElem_contentIdempotent (P := P) (β + ν)).compress (e q)) =
       ∑ u : {u // (permCoxeterSystem (n + m)).IsMinimalCosetRep (blockParabolicSet n m) u},
         T (A.permutationDegree u.val (q ∘ u.val)) * N.smulGradedDimension
@@ -99,7 +98,7 @@ theorem smulGradedDimension_gradedInductionObj
               (e (q ∘ u.val ∘ Fin.castAdd m)) ⊗ₜ[k]
             (isIdempotentElem_contentIdempotent (P := P) ν).compress
               (e (q ∘ u.val ∘ Fin.natAdd n))) := by
-  simp only [gradedInductionObj_def]
+  simp only [IsIdempotentElem.gradedInductionFunctor_obj]
   -- The idempotent `e(q)` has degree zero.
   refine Eq.trans ?_ (Finset.sum_congr rfl fun u _ ↦ congrArg (T · * _) (sub_zero _))
   refine (isIdempotentElem_contentConcatIdempotent P n m β ν).smulGradedDimension_gradedInductionObj
@@ -135,7 +134,7 @@ theorem contentCharacter_inductionProductBaseFinite
           (gradedBaseFiniteModulesExactStructure (contentGradedPiece P (n := m) ν)) N)) := by
   funext q
   simp only [contentCharacter_of_apply, SymmetrizableDatum.quantumShuffle_apply,
-    inductionProduct_def, smulGradedDimension_gradedInductionObj]
+    inductionProduct_def, smulGradedDimension_gradedInductionFunctor_obj]
   refine Finset.sum_congr rfl fun u _ ↦ ?_
   rw [smulGradedDimension_outerTensorObj _ _ (compress_e_mem_contentGradedPiece P _ _)
     (compress_e_mem_contentGradedPiece P _ _)]

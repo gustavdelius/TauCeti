@@ -6,7 +6,6 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.Algebra.Category.GradedModuleCat.Idempotent.Induction
-import TauCeti.Algebra.DirectSum.Internal
 
 /-!
 # Graded dimensions of induced modules

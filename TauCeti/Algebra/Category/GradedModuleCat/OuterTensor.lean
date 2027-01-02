@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Algebra.Category.GradedModuleCat.Idempotent.GradedDimension
 public import TauCeti.Algebra.TensorProduct.External.Basic
+import TauCeti.Algebra.TensorProduct.External.Exact
 public import TauCeti.RingTheory.GradedAlgebra.TensorProduct
-import Mathlib.RingTheory.Flat.Basic
 import TauCeti.Algebra.Module.GradedModule.FormalCharacter
 
 /-!
@@ -26,6 +26,7 @@ denotes `∑ₚ dim(eMₚ) qᵖ`.
 ## Main definitions
 
 * `TauCeti.GradedModuleCat.outerTensorObj`: the graded `A ⊗[k] B`-module `M ⊠ N`.
+* `TauCeti.GradedModuleCat.outerTensorMap`: the morphism `f ⊠ g : M ⊠ N ⟶ M' ⊠ N'`.
 
 ## Main results
 
@@ -47,7 +48,7 @@ noncomputable section
 
 namespace TauCeti.GradedModuleCat
 
-open LaurentPolynomial
+open CategoryTheory LaurentPolynomial
 open scoped TensorProduct Pointwise TauCeti.Algebra.TensorProduct.External
 
 universe v w
@@ -88,6 +89,77 @@ variable {e : A} {f : B} (M : GradedModuleCat.{v} 𝒜) (N : GradedModuleCat.{w}
 @[simp]
 theorem outerTensorObj_grading :
     (outerTensorObj M N).grading = M.grading.tensorProduct N.grading := (rfl)
+
+section Map
+
+variable {M M' M'' : GradedModuleCat.{v} 𝒜} {N N' N'' : GradedModuleCat.{w} ℬ}
+
+/-- **The outer tensor product of morphisms** `f ⊠ g : M ⊠ N ⟶ M' ⊠ N'`, sending `m ⊗ n` to
+`f m ⊗ g n`. -/
+def outerTensorMap (f : M ⟶ M') (g : N ⟶ N') : outerTensorObj M N ⟶ outerTensorObj M' N' :=
+  ofHom (LinearMap.externalTensor (k := k) f.hom g.hom).hom <|
+    LinearMap.isHomogeneous_def.2 fun _ _ hx ↦ by
+      have h := ((f.isHomogeneous.restrictScalars k).tensorProduct
+        (g.isHomogeneous.restrictScalars k)).map_mem hx
+      rw [← LinearMap.externalTensor_hom_restrictScalars, add_zero] at h
+      exact h
+
+/-- Over the ground ring, `f ⊠ g` is the tensor product of the underlying linear maps. -/
+theorem outerTensorMap_hom_restrictScalars (f : M ⟶ M') (g : N ⟶ N') :
+    (outerTensorMap f g).hom.restrictScalars k =
+      TensorProduct.map (f.hom.restrictScalars k) (g.hom.restrictScalars k) :=
+  LinearMap.externalTensor_hom_restrictScalars f.hom g.hom
+
+/-- The morphism `f ⊠ g` applies each map to its own tensor factor.
+
+The coercion is taken at the underlying tensor products, to which `simp` reduces the carriers of
+`outerTensorObj`, so that the lemma applies to `(outerTensorMap f g).hom (m ⊗ₜ n)` downstream. -/
+@[simp]
+theorem outerTensorMap_hom_tmul (f : M ⟶ M') (g : N ⟶ N') (m : M) (n : N) :
+    DFunLike.coe (F := M ⊗[k] N →ₗ[A ⊗[k] B] M' ⊗[k] N') (outerTensorMap f g).hom
+      (m ⊗ₜ[k] n) = f.hom m ⊗ₜ[k] g.hom n :=
+  LinearMap.externalTensor_tmul f.hom g.hom m n
+
+@[simp]
+theorem outerTensorMap_id : outerTensorMap (𝟙 M) (𝟙 N) = 𝟙 (outerTensorObj M N) :=
+  hom_ext (congrArg ModuleCat.Hom.hom (LinearMap.externalTensor_id k A B M N))
+
+theorem outerTensorMap_comp (f : M ⟶ M') (f' : M' ⟶ M'') (g : N ⟶ N') (g' : N' ⟶ N'') :
+    outerTensorMap (f ≫ f') (g ≫ g') = outerTensorMap f g ≫ outerTensorMap f' g' :=
+  hom_ext (congrArg ModuleCat.Hom.hom
+    (LinearMap.externalTensor_comp f.hom f'.hom g.hom g'.hom)).symm
+
+@[simp]
+theorem outerTensorMap_zero_left (g : N ⟶ N') : outerTensorMap (0 : M ⟶ M') g = 0 :=
+  hom_ext (congrArg ModuleCat.Hom.hom (LinearMap.externalTensor_zero_left g.hom))
+
+@[simp]
+theorem outerTensorMap_zero_right (f : M ⟶ M') : outerTensorMap f (0 : N ⟶ N') = 0 :=
+  hom_ext (congrArg ModuleCat.Hom.hom (LinearMap.externalTensor_zero_right f.hom))
+
+theorem outerTensorMap_add_left (f f' : M ⟶ M') (g : N ⟶ N') :
+    outerTensorMap (f + f') g = outerTensorMap f g + outerTensorMap f' g :=
+  hom_ext <| LinearMap.restrictScalars_injective k <| TensorProduct.ext' fun m n ↦ by
+    simp [TensorProduct.add_tmul]
+
+theorem outerTensorMap_add_right (f : M ⟶ M') (g g' : N ⟶ N') :
+    outerTensorMap f (g + g') = outerTensorMap f g + outerTensorMap f g' :=
+  hom_ext <| LinearMap.restrictScalars_injective k <| TensorProduct.ext' fun m n ↦ by
+    simp [TensorProduct.tmul_add]
+
+@[simp]
+theorem outerTensorMap_smul_left (c : k) (f : M ⟶ M') (g : N ⟶ N') :
+    outerTensorMap (c • f) g = c • outerTensorMap f g :=
+  hom_ext <| LinearMap.restrictScalars_injective k <| TensorProduct.ext' fun m n ↦ by
+    simp [TensorProduct.smul_tmul']
+
+@[simp]
+theorem outerTensorMap_smul_right (c : k) (f : M ⟶ M') (g : N ⟶ N') :
+    outerTensorMap f (c • g) = c • outerTensorMap f g :=
+  hom_ext <| LinearMap.restrictScalars_injective k <| TensorProduct.ext' fun m n ↦ by
+    simp [TensorProduct.tmul_smul]
+
+end Map
 
 /-- For `e` of degree `s` and `f` of degree `t`, `(e ⊗ f)` carries the degree-`p` piece of `M ⊠ N`
 onto the image of the degree-`(p + (s + t))` piece of `eM ⊗ fN`. -/

@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Laurent
 public import TauCeti.RepresentationTheory.KLR.Content.Basic
 import TauCeti.Data.Fin.Tuple.Basic
 
