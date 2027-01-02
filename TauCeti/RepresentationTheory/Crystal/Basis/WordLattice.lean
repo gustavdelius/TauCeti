@@ -57,8 +57,8 @@ negative of a simple root, and to `L(∞)`, where the weights are the multidegre
   of characteristic zero.
 * `TauCeti.free_wordLattice`: under all these hypotheses the lattice is free, if `O` is a valuation
   ring and `V` is torsion-free over `O`.
-* `TauCeti.map_wordLattice`: a `K`-linear map `V → V'` intertwining two families of operators
-  carries one lattice to the other, if `O → K → V` and `O → K → V'` are scalar towers.
+* `TauCeti.map_wordLattice`: an `O`-linear map `V → V'` intertwining two families of operators
+  carries one lattice to the other.
   `TauCeti.map_iSup_wordLattice` is the same for a sum of lattices for one family of operators.
 
 ## References
@@ -160,12 +160,13 @@ theorem apply_mem_wordLattice (k : κ) {x : V} (hx : x ∈ wordLattice O F v) :
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | smul a x _ hx => rw [LinearMap.map_smul_of_tower]; exact Submodule.smul_mem _ a hx
 
-/-- Let `O → K → V` and `O → K → V'` be scalar towers. A `K`-linear map `g : V → V'` with
-`g ∘ Fₖ = F'ₖ ∘ g` for every `k` carries `wordLattice O F v` onto `wordLattice O F' (g v)`. -/
+end Tower
+
+/-- An `O`-linear map `g : V → V'` with `g ∘ Fₖ = F'ₖ ∘ g` for every `k` carries `wordLattice O F v`
+onto `wordLattice O F' (g v)`. -/
 theorem map_wordLattice {V' : Type*} [AddCommMonoid V'] [Module K V'] [Module O V']
-    [IsScalarTower O K V'] {F' : κ → End K V'} (g : V →ₗ[K] V')
-    (hg : ∀ k x, g (F k x) = F' k (g x)) :
-    (wordLattice O F v).map (g.restrictScalars O) = wordLattice O F' (g v) := by
+    {F' : κ → End K V'} (g : V →ₗ[O] V') (hg : ∀ k x, g (F k x) = F' k (g x)) :
+    (wordLattice O F v).map g = wordLattice O F' (g v) := by
   have hw (w : List κ) : g ((w.map F).prod v) = (w.map F').prod (g v) := by
     induction w with
     | nil => simp
@@ -176,13 +177,10 @@ theorem map_wordLattice {V' : Type*} [AddCommMonoid V'] [Module K V'] [Module O 
 /-- In the situation of `TauCeti.map_wordLattice`, the map `g` carries the sum of the lattices
 `wordLattice O F (x j)` for `j ∈ s` onto the sum of the `wordLattice O F' (g (x j))`. -/
 theorem map_iSup_wordLattice {V' J : Type*} [AddCommMonoid V'] [Module K V'] [Module O V']
-    [IsScalarTower O K V'] {F' : κ → End K V'} (g : V →ₗ[K] V')
-    (hg : ∀ k x, g (F k x) = F' k (g x)) (s : Set J) (x : J → V) :
-    (⨆ j ∈ s, wordLattice O F (x j)).map (g.restrictScalars O) =
-      ⨆ j ∈ s, wordLattice O F' (g (x j)) := by
+    {F' : κ → End K V'} (g : V →ₗ[O] V') (hg : ∀ k x, g (F k x) = F' k (g x)) (s : Set J)
+    (x : J → V) :
+    (⨆ j ∈ s, wordLattice O F (x j)).map g = ⨆ j ∈ s, wordLattice O F' (g (x j)) := by
   simp only [Submodule.map_iSup, map_wordLattice g hg]
-
-end Tower
 
 section Weight
 

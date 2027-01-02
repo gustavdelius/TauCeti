@@ -58,22 +58,19 @@ local notation "𝐄 " i:max n:max => quantumDividedPower (q ^ D.symmetrizer i) 
 local notation "𝐅 " i:max n:max => quantumDividedPower (q ^ D.symmetrizer i) (f D q i) n
 
 variable {A : Type*} [CommRing A] [Algebra A K]
-  {M : Type*} [AddCommGroup M] [Module K M] [Module (QuantizedEnvelopingAlgebra D q) M]
-  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) M] [Module A M] [IsScalarTower A K M]
-  {N : Type*} [AddCommGroup N] [Module K N] [Module (QuantizedEnvelopingAlgebra D q) N]
-  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) N] [Module A N] [IsScalarTower A K N]
 
 -- The lattice spanned by the vectors `m ⊗ n` with `m ∈ L` and `n ∈ P`.
 local notation:70 L:70 " ⊠ " P:71 =>
-  map₂ (LinearMap.restrictScalars₁₂ A A (TensorProduct.mk K M N)) L P
+  map₂ (LinearMap.restrictScalars₁₂ A A (TensorProduct.mk K _ _)) L P
 
-/-! ### Words in the divided powers of `Fᵢ ⊗ κᵢ + 1 ⊗ Fᵢ` and `Eᵢ ⊗ 1 + κᵢ ⊗ Eᵢ` -/
+/-! ### Words in the divided powers of `Fᵢ ⊗ κᵢ + 1 ⊗ Fᵢ` and of the coproduct of `Fᵢ` -/
 
-section Cyclic
+section F
 
-variable (hp : ∀ i, q ^ D.symmetrizer i ∈ Set.range (algebraMap A K))
-  {κ : ι → QuantizedEnvelopingAlgebra D q}
-include hp
+variable {M : Type*} [AddCommMonoid M] [Module K M] [Module (QuantizedEnvelopingAlgebra D q) M]
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) M] [Module A M] [IsScalarTower A K M]
+  {N : Type*} [AddCommGroup N] [Module K N] [Module (QuantizedEnvelopingAlgebra D q) N]
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) N] [Module A N] [IsScalarTower A K N]
 
 /-- Let the `qᵢ` come from `A`. Let `κᵢ` commute with `Fᵢ` up to `qᵢ²`, in one of the two orders,
 and act on weight vectors by scalars from `A`; for example `κᵢ` is `Kᵢ` or `Kᵢ⁻¹`, if all integer
@@ -82,6 +79,8 @@ powers of the `qᵢ` come from `A`. Let `L ⊆ M` be spanned over `A` by `s` and
 `L ⊗ P` is the `A`-span of the words in the divided powers of the `Fᵢ ⊗ κᵢ + 1 ⊗ Fᵢ` on the vectors
 `m ⊗ n₀` with `m ∈ s`. -/
 theorem map₂_mk_wordLattice_f_eq_iSup
+    (hp : ∀ i, q ^ D.symmetrizer i ∈ Set.range (algebraMap A K))
+    {κ : ι → QuantizedEnvelopingAlgebra D q}
     (hκf : ∀ i, κ i * f D q i = (q ^ D.symmetrizer i) ^ 2 • (f D q i * κ i) ∨
       f D q i * κ i = (q ^ D.symmetrizer i) ^ 2 • (κ i * f D q i))
     (hκ : ∀ μ, ∀ n ∈ weightSpace D q N μ, ∀ i, ∃ a : A, κ i • n = algebraMap A K a • n)
@@ -100,6 +99,33 @@ theorem map₂_mk_wordLattice_f_eq_iSup
       exact ⟨_, fun _ hx => quantumDividedPower_f_smul_mem_weightSpace hx k.1 k.2 _⟩) l
   exact hκ ν _ hν i
 
+/-- Let all integer powers of the `qᵢ` come from `A`. Let `L ⊆ M` be spanned over `A` by `s` and
+stable under all `Fᵢ^(r)`, and let `P ⊆ N` be the `A`-span of the words in the `Fᵢ^(r)` on a weight
+vector `n₀`. Then `L ⊗ P` is the `A`-span of the words in the `Fᵢ^(r)`, acting through the
+coproduct, on the vectors `m ⊗ n₀` with `m ∈ s`. -/
+theorem map₂_mk_wordLattice_f_eq_iSup_tensorAction
+    (hA : ∀ i (j : ℤ), (q ^ D.symmetrizer i) ^ j ∈ Set.range (algebraMap A K))
+    {s : Set M} (hs : ∀ i r, ∀ m ∈ s, 𝐅 i r • m ∈ span A s) {μ : X} {n₀ : N}
+    (hn₀ : n₀ ∈ weightSpace D q N μ) :
+    span A s ⊠ wordLattice A (fun k : ι × ℕ => Algebra.lsmul K K N (𝐅 k.1 k.2)) n₀ =
+      ⨆ m ∈ s, wordLattice A (fun k : ι × ℕ => tensorAction K U M N (𝐅 k.1 k.2)) (m ⊗ₜ n₀) := by
+  refine (map₂_mk_wordLattice_f_eq_iSup (fun i => by simpa using hA i 1) (κ := simpleKInv D q)
+    (fun i => .inl ?_)
+    (fun _ _ hn i => exists_simpleKInv_smul_eq (hA i _) hn) hs hn₀).trans ?_
+  · rw [simpleKInv_mul_f, D.cartan_apply_self, zpow_ofNat]
+  · simp only [map_quantumDividedPower, tensorAction_f]
+
+end F
+
+/-! ### Words in the divided powers of `Eᵢ ⊗ 1 + κᵢ ⊗ Eᵢ` and of the coproduct of `Eᵢ` -/
+
+section E
+
+variable {M : Type*} [AddCommGroup M] [Module K M] [Module (QuantizedEnvelopingAlgebra D q) M]
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) M] [Module A M] [IsScalarTower A K M]
+  {N : Type*} [AddCommMonoid N] [Module K N] [Module (QuantizedEnvelopingAlgebra D q) N]
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) N] [Module A N] [IsScalarTower A K N]
+
 /-- Let the `qᵢ` come from `A`. Let `κᵢ` commute with `Eᵢ` up to `qᵢ²`, in one of the two orders,
 and act on weight vectors by scalars from `A`; for example `κᵢ` is `Kᵢ` or `Kᵢ⁻¹`, if all integer
 powers of the `qᵢ` come from `A`. Let `L ⊆ N` be spanned over `A` by `s` and stable under all
@@ -107,6 +133,8 @@ powers of the `qᵢ` come from `A`. Let `L ⊆ N` be spanned over `A` by `s` and
 `P ⊗ L` is the `A`-span of the words in the divided powers of the `Eᵢ ⊗ 1 + κᵢ ⊗ Eᵢ` on the vectors
 `m₀ ⊗ n` with `n ∈ s`. -/
 theorem map₂_mk_wordLattice_e_eq_iSup
+    (hp : ∀ i, q ^ D.symmetrizer i ∈ Set.range (algebraMap A K))
+    {κ : ι → QuantizedEnvelopingAlgebra D q}
     (hκe : ∀ i, κ i * e D q i = (q ^ D.symmetrizer i) ^ 2 • (e D q i * κ i) ∨
       e D q i * κ i = (q ^ D.symmetrizer i) ^ 2 • (κ i * e D q i))
     (hκ : ∀ μ, ∀ m ∈ weightSpace D q M μ, ∀ i, ∃ a : A, κ i • m = algebraMap A K a • m)
@@ -125,35 +153,12 @@ theorem map₂_mk_wordLattice_e_eq_iSup
       exact ⟨_, fun _ hx => quantumDividedPower_e_smul_mem_weightSpace hx k.1 k.2 _⟩) l
   exact hκ ν _ hν i
 
-end Cyclic
-
-/-! ### Words in the coproducts of the divided powers -/
-
-section Coproduct
-
-variable (hA : ∀ i (j : ℤ), (q ^ D.symmetrizer i) ^ j ∈ Set.range (algebraMap A K))
-include hA
-
-/-- Let all integer powers of the `qᵢ` come from `A`. Let `L ⊆ M` be spanned over `A` by `s` and
-stable under all `Fᵢ^(r)`, and let `P ⊆ N` be the `A`-span of the words in the `Fᵢ^(r)` on a weight
-vector `n₀`. Then `L ⊗ P` is the `A`-span of the words in the `Fᵢ^(r)`, acting through the
-coproduct, on the vectors `m ⊗ n₀` with `m ∈ s`. -/
-theorem map₂_mk_wordLattice_f_eq_iSup_tensorAction
-    {s : Set M} (hs : ∀ i r, ∀ m ∈ s, 𝐅 i r • m ∈ span A s) {μ : X} {n₀ : N}
-    (hn₀ : n₀ ∈ weightSpace D q N μ) :
-    span A s ⊠ wordLattice A (fun k : ι × ℕ => Algebra.lsmul K K N (𝐅 k.1 k.2)) n₀ =
-      ⨆ m ∈ s, wordLattice A (fun k : ι × ℕ => tensorAction K U M N (𝐅 k.1 k.2)) (m ⊗ₜ n₀) := by
-  refine (map₂_mk_wordLattice_f_eq_iSup (fun i => by simpa using hA i 1) (κ := simpleKInv D q)
-    (fun i => .inl ?_)
-    (fun _ _ hn i => exists_simpleKInv_smul_eq (hA i _) hn) hs hn₀).trans ?_
-  · rw [simpleKInv_mul_f, D.cartan_apply_self, zpow_ofNat]
-  · simp only [map_quantumDividedPower, tensorAction_f]
-
 /-- Let all integer powers of the `qᵢ` come from `A`. Let `L ⊆ N` be spanned over `A` by `s` and
 stable under all `Eᵢ^(r)`, and let `P ⊆ M` be the `A`-span of the words in the `Eᵢ^(r)` on a weight
 vector `m₀`. Then `P ⊗ L` is the `A`-span of the words in the `Eᵢ^(r)`, acting through the
 coproduct, on the vectors `m₀ ⊗ n` with `n ∈ s`. -/
 theorem map₂_mk_wordLattice_e_eq_iSup_tensorAction
+    (hA : ∀ i (j : ℤ), (q ^ D.symmetrizer i) ^ j ∈ Set.range (algebraMap A K))
     {s : Set N} (hs : ∀ i r, ∀ n ∈ s, 𝐄 i r • n ∈ span A s) {μ : X} {m₀ : M}
     (hm₀ : m₀ ∈ weightSpace D q M μ) :
     wordLattice A (fun k : ι × ℕ => Algebra.lsmul K K M (𝐄 k.1 k.2)) m₀ ⊠ span A s =
@@ -164,6 +169,6 @@ theorem map₂_mk_wordLattice_e_eq_iSup_tensorAction
   · rw [simpleK_mul_e, D.cartan_apply_self, zpow_ofNat]
   · simp only [map_quantumDividedPower, tensorAction_e]
 
-end Coproduct
+end E
 
 end TauCeti.QuantizedEnvelopingAlgebra

@@ -72,26 +72,18 @@ local notation "U" => QuantizedEnvelopingAlgebra D q
 local notation "𝐄 " i:max n:max => quantumDividedPower (q ^ D.symmetrizer i) (e D q i) n
 local notation "𝐅 " i:max n:max => quantumDividedPower (q ^ D.symmetrizer i) (f D q i) n
 
-variable {A : Type*} [CommRing A] [Algebra A K]
-
 variable {M : Type*} [AddCommGroup M] [Module K M] [Module (QuantizedEnvelopingAlgebra D q) M]
-  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) M] [Module A M] [IsScalarTower A K M]
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) M]
   {N : Type*} [AddCommGroup N] [Module K N] [Module (QuantizedEnvelopingAlgebra D q) N]
-  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) N] [Module A N] [IsScalarTower A K N]
-
--- The lattice spanned by the vectors `m ⊗ n` with `m ∈ L` and `n ∈ P`.
-local notation:70 L:70 " ⊠ " P:71 =>
-  map₂ (LinearMap.restrictScalars₁₂ A A (TensorProduct.mk K M N)) L P
+  [IsScalarTower K (QuantizedEnvelopingAlgebra D q) N]
 
 /-! ### The operators `Θ^L` and `Θ` preserve the lattices -/
 
-section QuasiR
-
 variable (hq : q ≠ 0) (hq2 : ∀ i, (q ^ D.symmetrizer i) ^ 2 ≠ 1) (h : IsQuasiRFinite D q M N)
 
-omit [Module A N] [IsScalarTower A K N] in
 /-- An `A`-submodule with image itself under `Θ^L` is also its own preimage under `Θ^L` and `Θ`. -/
-private theorem mem_iff_of_map_eq {T : Submodule A (M ⊗[K] N)}
+private theorem mem_iff_of_map_eq {A : Type*} [Semiring A] [Module A (M ⊗[K] N)]
+    [LinearMap.CompatibleSMul (M ⊗[K] N) (M ⊗[K] N) A K] {T : Submodule A (M ⊗[K] N)}
     (hT : T.map ((lusztigQuasiROperator hq hq2 h).restrictScalars A) = T) (x : M ⊗[K] N) :
     (lusztigQuasiROperator hq hq2 h x ∈ T ↔ x ∈ T) ∧ (quasiROperator hq hq2 h x ∈ T ↔ x ∈ T) := by
   have hL (x : M ⊗[K] N) : lusztigQuasiROperator hq hq2 h x ∈ T ↔ x ∈ T := by
@@ -100,6 +92,13 @@ private theorem mem_iff_of_map_eq {T : Submodule A (M ⊗[K] N)}
     exact (Function.LeftInverse.injective
       (quasiROperator_lusztigQuasiROperator hq hq2 h)).mem_set_image
   exact ⟨hL x, by rw [← hL, lusztigQuasiROperator_quasiROperator]⟩
+
+variable {A : Type*} [CommRing A] [Algebra A K] [Module A M] [IsScalarTower A K M]
+  [Module A N] [IsScalarTower A K N]
+
+-- The lattice spanned by the vectors `m ⊗ n` with `m ∈ L` and `n ∈ P`.
+local notation:70 L:70 " ⊠ " P:71 =>
+  map₂ (LinearMap.restrictScalars₁₂ A A (TensorProduct.mk K M N)) L P
 
 variable (hA : ∀ i (j : ℤ), (q ^ D.symmetrizer i) ^ j ∈ Set.range (algebraMap A K))
 include hA
@@ -193,8 +192,6 @@ theorem quasiROperator_mem_map₂_mk_wordLattice_e_iff
       x ∈ wordLattice A (fun k : ι × ℕ => Algebra.lsmul K K M (𝐄 k.1 k.2)) m₀ ⊠ L :=
   (mem_iff_of_map_eq hq hq2 h
     (map_lusztigQuasiROperator_map₂_mk_wordLattice_e hq hq2 h hA hL hm₀ hf) x).2
-
-end QuasiR
 
 end Words
 

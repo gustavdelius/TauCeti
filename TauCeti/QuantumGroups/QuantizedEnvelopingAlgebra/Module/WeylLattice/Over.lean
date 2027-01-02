@@ -8,7 +8,6 @@ module
 public import TauCeti.QuantumGroups.QuantizedEnvelopingAlgebra.Module.ChevalleyTwist
 public import TauCeti.QuantumGroups.QuantizedEnvelopingAlgebra.Module.WeylLattice.Basic
 public import TauCeti.RepresentationTheory.Crystal.Basis.WordLattice
-import Mathlib.Algebra.Ring.Hom.InjSurj
 import Mathlib.LinearAlgebra.FreeModule.PID
 import TauCeti.Algebra.Module.Submodule.RestrictScalars
 import TauCeti.LinearAlgebra.Span.Semilinear
@@ -188,8 +187,9 @@ theorem map_chevalleyTwist_weylLatticeOver
         (chevalleyTwist D v _ (highestVector D v lam)) := by
   rw [weylLatticeOver_eq_wordLattice]
   refine map_wordLattice _ fun k w => ?_
-  rw [Algebra.lsmul_apply, Algebra.lsmul_apply, LinearEquiv.coe_toLinearMap, smul_chevalleyTwist,
-    map_quantumDividedPower, chevalleyInvolution_e]
+  rw [LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply, Algebra.lsmul_apply,
+    Algebra.lsmul_apply, LinearEquiv.coe_toLinearMap, smul_chevalleyTwist, map_quantumDividedPower,
+    chevalleyInvolution_e]
 
 /-- **`V_R(λ)` is the `R`-span of the words in the `fᵢ^(n)` on `v_λ`**, for every `v`. -/
 theorem weylLatticeOver_eq_span_normalizedF :
